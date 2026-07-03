@@ -1,0 +1,100 @@
+/*
+  Tanglewood Equestrian, design tokens for Tailwind v4 (CSS-first)
+
+  Drop this into app/globals.css. The @import line must come first.
+  The font families are supplied by next/font as CSS variables; set those
+  up in app/layout.tsx and map them onto the --font-* tokens below.
+
+  Example next/font wiring (app/layout.tsx):
+    import localFont from "next/font/local";
+    import { Inter, Inter_Tight, EB_Garamond } from "next/font/google";
+
+    const trajan = localFont({
+      variable: "--font-trajan",
+      src: [
+        { path: "../public/fonts/TrajanPro-Regular.ttf", weight: "400", style: "normal" },
+        { path: "../public/fonts/TrajanPro-Bold.otf",     weight: "700", style: "normal" },
+      ],
+      display: "swap",
+    });
+    const inter      = Inter({ subsets: ["latin"], variable: "--font-inter", weight: ["400","500","600"] });
+    const interTight = Inter_Tight({ subsets: ["latin"], variable: "--font-inter-tight", weight: ["500","600"] });
+    const garamond   = EB_Garamond({ subsets: ["latin"], variable: "--font-garamond", style: ["italic"], weight: ["400"] });
+
+  Then add all four variable classes to <html> or <body>:
+    className={`${trajan.variable} ${inter.variable} ${interTight.variable} ${garamond.variable}`}
+*/
+
+@import "tailwindcss";
+
+@theme {
+  /* colour */
+  --color-orange: #E65B2A;
+  --color-orange-soft: #F0A07E;
+  --color-charcoal: #2E2B28;
+  --color-ink: #3A3733;
+  --color-grey: #575756;
+  --color-paper: #FAF8F4;
+  --color-cream: #F5EFE6;
+  --color-hair: #DDD6CB;
+  --color-hair-dark: #57534D;
+
+  /* type roles, fed by next/font variables */
+  --font-serif: var(--font-trajan), Georgia, serif;          /* ceremonial, capitals only */
+  --font-display: var(--font-inter-tight), system-ui, sans-serif;
+  --font-body: var(--font-inter), system-ui, sans-serif;
+  --font-quote: var(--font-garamond), Georgia, serif;        /* italic accent */
+
+  /* easing */
+  --ease-out-quint: cubic-bezier(.22, 1, .36, 1);
+  --ease-in-out: cubic-bezier(.65, .05, .36, 1);
+
+  /* layout */
+  --spacing-pad: clamp(20px, 5vw, 72px);
+}
+
+/*
+  Base resets to honour the brand rules. Square corners and no shadows
+  are deliberate, so do not reintroduce border-radius or box-shadow on
+  brand surfaces. The default background is paper and default text is ink.
+*/
+:root {
+  color-scheme: light;
+}
+
+html {
+  background: var(--color-paper);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-orange);
+  color: #fff;
+}
+
+/* visible keyboard focus, using the brand accent */
+:focus-visible {
+  outline: 2px solid var(--color-orange);
+  outline-offset: 3px;
+}
+
+/* respect reduced motion globally; component-level guards still apply */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

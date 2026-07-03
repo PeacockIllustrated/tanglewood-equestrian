@@ -1,0 +1,11 @@
+# Source-of-truth assets and working docs are not needed in the deployment.
+# The served logos, fonts and imagery already live in public/.
+brand/
+docs/
+reference/
+.claude/
+
+# Local scratch
+*.log
+npm-install.log
+build.log

@@ -1,0 +1,260 @@
+/*
+  Tanglewood Equestrian, global styles and design tokens for Tailwind v4.
+  The token block below is the locked brand system from brand/css/tokens.css.
+  Font families arrive as CSS variables from next/font (see app/layout.tsx) and
+  are mapped onto the --font-* tokens here.
+*/
+
+@import "tailwindcss";
+
+@theme {
+  /* colour */
+  --color-orange: #e65b2a;
+  --color-orange-soft: #f0a07e;
+  --color-charcoal: #2e2b28;
+  --color-ink: #3a3733;
+  --color-grey: #575756;
+  --color-paper: #faf8f4;
+  --color-cream: #f5efe6;
+  --color-hair: #ddd6cb;
+  --color-hair-dark: #57534d;
+  --color-snow: #fbf9f5; /* near-white for headings and copy over photography */
+
+  /* type roles, fed by next/font variables */
+  --font-serif: var(--font-trajan), Georgia, serif; /* ceremonial, capitals only */
+  --font-display: var(--font-inter-tight), system-ui, sans-serif;
+  --font-body: var(--font-inter), system-ui, sans-serif;
+  --font-quote: var(--font-garamond), Georgia, serif; /* italic accent */
+
+  /* easing */
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0.05, 0.36, 1);
+
+  /* layout */
+  --spacing-pad: clamp(20px, 5vw, 72px);
+  --container-page: 1280px;
+}
+
+/*
+  Base resets to honour the brand rules. Square corners and no shadows are
+  deliberate, so do not reintroduce border-radius or box-shadow on brand
+  surfaces. The default background is paper and default text is ink.
+*/
+:root {
+  color-scheme: light;
+}
+
+html {
+  background: var(--color-paper);
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  line-height: 1.6;
+  font-size: 16px;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-orange);
+  color: #fff;
+}
+
+/*
+  Native select dropdowns. The page is color-scheme light, but the enquiry
+  selects sit on the charcoal ground with cream text, so their popups opt
+  into a dark scheme (set inline on the select) and the options are coloured
+  explicitly for browsers that honour option styling.
+*/
+select option {
+  background-color: var(--color-charcoal);
+  color: var(--color-cream);
+}
+
+/* visible keyboard focus, using the brand accent */
+:focus-visible {
+  outline: 2px solid var(--color-orange);
+  outline-offset: 3px;
+}
+
+/*
+  Skip link, hidden until focused, so keyboard users can jump past the nav
+  straight to the main content.
+*/
+.skip-link {
+  position: absolute;
+  left: 50%;
+  top: 12px;
+  transform: translate(-50%, -150%);
+  z-index: 200;
+  padding: 10px 18px;
+  background: var(--color-charcoal);
+  color: var(--color-cream);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  transition: transform 0.3s var(--ease-out-quint);
+}
+.skip-link:focus-visible {
+  transform: translate(-50%, 0);
+}
+
+/*
+  Film grain. A static, tiled SVG noise layer over the whole page at very low
+  opacity, for filmic warmth in keeping with the golden-hour photography. It is
+  texture, not shadow, and it does not move; keep it barely perceptible.
+*/
+.film-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  pointer-events: none;
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+/*
+  The facilities scroll scrub. On desktop, without reduced motion, the
+  gallery pins for a few viewport-heights while scroll progress plays through
+  the five facilities; the JavaScript in facilities.tsx maps progress to the
+  active item. The travel is 100svh plus 45svh per step beyond the first,
+  so 100 + 4 * 45 = 280svh for five facilities. Keep this in step with the
+  FACILITIES array. Below md, and under reduced motion, the gallery sits in
+  normal flow and hover, focus and touch behave as before.
+*/
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .fac-pin {
+    height: 280svh;
+  }
+  .fac-sticky {
+    position: sticky;
+    top: 0;
+    display: flex;
+    height: 100svh;
+    align-items: center;
+  }
+}
+
+/*
+  While Lenis drives scrolling, native CSS smooth scrolling must stand down or
+  the two fight over anchor jumps. The class is added when Lenis initialises.
+*/
+html.lenis-active {
+  scroll-behavior: auto;
+}
+
+/*
+  Preload moment. A charcoal scrim with the horse mark holds the first paint
+  until the fonts and the hero image are ready, so the hero reveal always
+  lands the same way. It is server-rendered so there is never a flash of
+  unstyled hero; if JavaScript never arrives, the CSS fallback below fades it
+  away on its own so the page is still usable. Reduced motion skips it
+  entirely.
+*/
+.preload-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 160;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  background: var(--color-charcoal);
+  animation: preload-expire 0.9s var(--ease-out-quint) 6s forwards;
+}
+@keyframes preload-expire {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+/* JavaScript arrived: the no-JS fallback stands down; the scrim exit is
+   orchestrated by the hero timeline instead. */
+.preload-overlay-js {
+  animation: none;
+}
+/*
+  The mark paints statically, no entrance animation: it is the first
+  contentful paint and deliberately anchors the largest contentful paint
+  early, so it must be visible from its very first frame.
+*/
+.preload-mark {
+  width: clamp(200px, 60vw, 420px);
+  height: auto;
+}
+.preload-rule {
+  width: 72px;
+  height: 1px;
+  background: var(--color-orange);
+  animation: preload-sweep 1.7s var(--ease-in-out) infinite;
+}
+@keyframes preload-sweep {
+  0% {
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+  49.9% {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+  50% {
+    transform: scaleX(1);
+    transform-origin: right center;
+  }
+  100% {
+    transform: scaleX(0);
+    transform-origin: right center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .preload-overlay {
+    display: none;
+  }
+}
+
+/*
+  Marquee band. A CSS animation rather than JS so it can pause on hover and
+  fall away entirely under reduced motion. The track is rendered twice and
+  translated by half for a seamless loop.
+*/
+@keyframes marquee-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee-track {
+  animation: marquee-scroll 44s linear infinite;
+}
+.marquee-band:hover .marquee-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+}
+
+/* respect reduced motion globally; component-level guards still apply */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
